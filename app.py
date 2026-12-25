@@ -23,9 +23,10 @@ REMOTE_ORIGIN=SETTINGS.get("remote_origin","").rstrip("/")
 REMOTE_URL=urlsplit(REMOTE_ORIGIN)
 if REMOTE_ORIGIN and not (REMOTE_URL.scheme=="https" and REMOTE_URL.hostname and REMOTE_URL.hostname.endswith(".ts.net") and REMOTE_URL.port):
     raise ValueError("remote_origin must be an explicit HTTPS tailnet hostname and port")
-ORIGINS={"http://127.0.0.1:8918","http://localhost:8918"} | ({REMOTE_ORIGIN} if REMOTE_ORIGIN else set())
+LOCAL_PORT=int(os.environ.get("BROWSER_LIVE_LOCAL_PORT","8918"))
+ORIGINS={f"http://127.0.0.1:{LOCAL_PORT}",f"http://localhost:{LOCAL_PORT}"} | ({REMOTE_ORIGIN} if REMOTE_ORIGIN else set())
 TOKEN=secrets.token_urlsafe(32)
-HOSTS={"127.0.0.1:8918","localhost:8918"} | ({REMOTE_URL.netloc} if REMOTE_ORIGIN else set())
+HOSTS={f"127.0.0.1:{LOCAL_PORT}",f"localhost:{LOCAL_PORT}"} | ({REMOTE_URL.netloc} if REMOTE_ORIGIN else set())
 def authorized_ws(ws):
     return ws.headers.get("origin") in ORIGINS and ws.headers.get("host") in HOSTS and secrets.compare_digest(ws.cookies.get("browser_live_session",""),TOKEN)
 def clean(value):
